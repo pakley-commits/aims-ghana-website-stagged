@@ -37,10 +37,12 @@
     {{ if $people }}
     <div class="person-grid__grid person-grid__grid--{{ $variant }}">
       {{ range $people }}
+      {{ $personID := .name | urlize }}
       {{/* The design keeps these on separate lines: role in maroon at 18px,
            country beneath it in muted grey at 16px. */}}
       {{ partial "card-person.html" (dict
           "variant" $variant
+          "personID" $personID
           "name" .name
           "role" .role
           "meta" .country

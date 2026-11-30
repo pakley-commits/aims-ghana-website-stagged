@@ -302,10 +302,103 @@
       {{ end }}
     </div>
 
+    {{ $mapPoints := .map_points }}
     {{ with .image }}
-    <div class="lecturers-map-wrap">
+    {{ $firstMapPoint := index $mapPoints 0 }}
+    {{ $firstMapPortrait := resources.Get $firstMapPoint.image }}
+    {{ $firstMapLink := printf "%s#%s" ("/who-we-are/lecturers/" | relLangURL) ($firstMapPoint.name | urlize) }}
+    <div class="lecturers-map-wrap" data-lecturers-map>
       {{ partial "image" (dict "Src" . "Alt" $.Params.lecturers.image_alt "Class" "lecturers-map") }}
+
+      <div class="lecturers-map__hint" aria-hidden="true">Hover a point</div>
+      <span class="lecturers-map__cursor-mask" aria-hidden="true"></span>
+
+      <a class="lecturers-map__profile" href="{{ $firstMapLink }}" aria-live="polite" aria-atomic="true">
+        <img class="lecturers-map__profile-image" src="{{ $firstMapPortrait.RelPermalink }}" alt="Portrait of {{ $firstMapPoint.name }}">
+        <div class="lecturers-map__profile-copy">
+          <h3 class="lecturers-map__profile-name">{{ $firstMapPoint.name }}</h3>
+          <p class="lecturers-map__profile-role">{{ $firstMapPoint.role }}</p>
+          <p class="lecturers-map__profile-country"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span>{{ $firstMapPoint.country }}</span></p>
+        </div>
+      </a>
+
+      {{ range $index, $point := $mapPoints }}
+      {{ $portrait := resources.Get $point.image }}
+      <button
+        type="button"
+        class="lecturers-map__marker{{ if eq $index 0 }} is-active{{ end }}"
+        style="left: {{ $point.x }}%; top: {{ $point.y }}%;"
+        data-name="{{ $point.name }}"
+        data-role="{{ $point.role }}"
+        data-country="{{ $point.country }}"
+        data-image="{{ $portrait.RelPermalink }}"
+        data-href="{{ printf "%s#%s" ("/who-we-are/lecturers/" | relLangURL) ($point.name | urlize) }}"
+        aria-label="Show {{ $point.name }} in {{ $point.country }}"
+        aria-pressed="{{ if eq $index 0 }}true{{ else }}false{{ end }}">
+      </button>
+      {{ end }}
     </div>
+
+    <script>
+      (function () {
+        var map = document.querySelector('[data-lecturers-map]');
+        if (!map) return;
+
+        var markers = Array.prototype.slice.call(map.querySelectorAll('.lecturers-map__marker'));
+        var profile = map.querySelector('.lecturers-map__profile');
+        var portrait = profile.querySelector('.lecturers-map__profile-image');
+        var name = profile.querySelector('.lecturers-map__profile-name');
+        var role = profile.querySelector('.lecturers-map__profile-role');
+        var country = profile.querySelector('.lecturers-map__profile-country span');
+        var activeMarker = markers[0];
+
+        function positionProfile(marker) {
+          var mapBounds = map.getBoundingClientRect();
+          var markerBounds = marker.getBoundingClientRect();
+          var profileBounds = profile.getBoundingClientRect();
+          var gap = 12;
+          var pointX = markerBounds.left - mapBounds.left + markerBounds.width / 2;
+          var pointY = markerBounds.top - mapBounds.top + markerBounds.height / 2;
+          var left = pointX + gap;
+          var top = pointY - profileBounds.height / 2;
+
+          if (left + profileBounds.width > mapBounds.width - gap) {
+            left = pointX - profileBounds.width - gap;
+          }
+
+          left = Math.max(gap, Math.min(left, mapBounds.width - profileBounds.width - gap));
+          top = Math.max(gap, Math.min(top, mapBounds.height - profileBounds.height - gap));
+          profile.style.left = left + 'px';
+          profile.style.top = top + 'px';
+        }
+
+        function selectLecturer(marker) {
+          activeMarker = marker;
+          markers.forEach(function (item) {
+            var selected = item === marker;
+            item.classList.toggle('is-active', selected);
+            item.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          });
+
+          portrait.src = marker.dataset.image;
+          portrait.alt = 'Portrait of ' + marker.dataset.name;
+          name.textContent = marker.dataset.name;
+          role.textContent = marker.dataset.role;
+          country.textContent = marker.dataset.country;
+          profile.href = marker.dataset.href;
+          positionProfile(marker);
+        }
+
+        markers.forEach(function (marker) {
+          marker.addEventListener('mouseenter', function () { selectLecturer(marker); });
+          marker.addEventListener('focus', function () { selectLecturer(marker); });
+          marker.addEventListener('click', function () { selectLecturer(marker); });
+        });
+
+        selectLecturer(activeMarker);
+        window.addEventListener('resize', function () { positionProfile(activeMarker); });
+      })();
+    </script>
     {{ end }}
   </div>
 
@@ -340,7 +433,7 @@
           <div class="swiper-wrapper">
             {{ range .logos }}
             <div class="swiper-slide brand-item d-flex align-items-center justify-content-center">
-              {{ partial "image" (dict "Src" .image "Alt" .name "Size" "x56") }}
+              {{ partial "image" (dict "Src" .image "Alt" .name "Size" "x96") }}
             </div>
             {{ end }}
           </div>

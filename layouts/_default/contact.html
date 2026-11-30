@@ -2,12 +2,17 @@
 
 <section class="contact-hero">
   <div class="contact-container contact-hero__inner">
-    <div class="contact-hero__heading">
-      <span class="contact-hero__eyebrow">Get in touch</span>
-      <h1>{{ .Title }}</h1>
-      <span class="contact-hero__accent" aria-hidden="true"></span>
+    <div class="contact-hero__copy">
+      <div class="contact-hero__heading">
+        <span class="contact-hero__eyebrow">Contact us</span>
+        <h1>Get in <span>touch</span></h1>
+      </div>
+      <p>We'd love to hear from you. Whether you have a question, need assistance, or just want to learn more about AIMS Ghana.</p>
     </div>
-    <p>Questions about our programmes, research, partnerships or visits? Email us and the right person on our team will get back to you.</p>
+    {{ $contactHero := resources.Get "images/Hero.jpg" }}
+    <div class="contact-hero__visual">
+      <img src="{{ $contactHero.RelPermalink }}" alt="AIMS Ghana students working together on a robotics project" loading="lazy">
+    </div>
   </div>
 </section>
 
@@ -33,11 +38,11 @@
       <h2>Follow us</h2>
       <p>Stay up to date with news and events from AIMS Ghana.</p>
       <ul class="contact-card__social">
-        <li><a href="https://x.com/AIMSGhana" target="_blank" rel="noopener">X</a></li>
-        <li><a href="https://www.facebook.com/share/1ACgYcSiNJ/" target="_blank" rel="noopener">Facebook</a></li>
-        <li><a href="https://www.linkedin.com/company/african-institute-for-mathematical-sciences-ghana/" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://youtube.com/@aimsghana9784?si=8NvEfbjjHCmlnjWM" target="_blank" rel="noopener">YouTube</a></li>
-        <li><a href="https://www.instagram.com/aims.ghana?avpt=aTV5dnRvZDd2Z2J0" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://x.com/AIMSGhana" target="_blank" rel="noopener" aria-label="AIMS Ghana on X"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.facebook.com/share/1ACgYcSiNJ/" target="_blank" rel="noopener" aria-label="AIMS Ghana on Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.linkedin.com/company/african-institute-for-mathematical-sciences-ghana/" target="_blank" rel="noopener" aria-label="AIMS Ghana on LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a></li>
+        <li><a href="https://youtube.com/@aimsghana9784?si=8NvEfbjjHCmlnjWM" target="_blank" rel="noopener" aria-label="AIMS Ghana on YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.instagram.com/aims.ghana?avpt=aTV5dnRvZDd2Z2J0" target="_blank" rel="noopener" aria-label="AIMS Ghana on Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a></li>
       </ul>
     </article>
 
@@ -48,15 +53,15 @@
   <div class="contact-container contact-main__grid">
 
     <div class="contact-info">
-      <h2>Office hours</h2>
-      <p>You are welcome to visit or get in touch during these times.</p>
-      <ul class="contact-hours">
-        <li><i class="fa-regular fa-clock" aria-hidden="true"></i> Monday to Friday: 8:00 AM to 5:00 PM</li>
-        <li><i class="fa-solid fa-xmark" aria-hidden="true"></i> Saturday: Closed</li>
-        <li><i class="fa-solid fa-xmark" aria-hidden="true"></i> Sunday: Closed</li>
-      </ul>
+      <div class="contact-hours-card">
+        <span class="contact-hours-card__icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+        <div class="contact-hours-card__content">
+          <h2>Office hours</h2>
+          <p>Monday to Friday <strong>8:00 AM – 5:00 PM</strong></p>
+          <p class="contact-hours-card__closed">Saturday and Sunday: Closed</p>
+        </div>
+      </div>
 
-      <h3>Find us</h3>
       <div class="contact-map">
         <iframe
           title="Map showing the AIMS Ghana location"
@@ -67,23 +72,37 @@
     </div>
 
     <div class="contact-form-card">
-      <span class="contact-pill contact-pill--outline">Contact us</span>
-      <h2>Get in touch</h2>
+      <div class="contact-form-card__heading">
+        <span class="contact-form-card__accent" aria-hidden="true"></span>
+        <h2>Drop us a message</h2>
+        <p>Fill out the form below and we'll get back to you as soon as possible.</p>
+      </div>
 
       <form class="contact-form" onsubmit="return false;">
-        <div>
+        <div class="contact-form__row">
+          <div class="contact-form__field">
           <label for="contact-name">Name</label>
-          <input id="contact-name" type="text" placeholder="Your name">
-        </div>
-        <div>
+            <div class="contact-form__control">
+              <i class="fa-regular fa-user" aria-hidden="true"></i>
+              <input id="contact-name" type="text" placeholder="Your name">
+            </div>
+          </div>
+          <div class="contact-form__field">
           <label for="contact-email">Email</label>
-          <input id="contact-email" type="email" placeholder="Your email">
+            <div class="contact-form__control">
+              <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+              <input id="contact-email" type="email" placeholder="Your email">
+            </div>
+          </div>
         </div>
-        <div>
+        <div class="contact-form__field">
           <label for="contact-message">Message</label>
-          <textarea id="contact-message" rows="6" placeholder="How can we help?"></textarea>
+          <div class="contact-form__control contact-form__control--textarea">
+            <i class="fa-regular fa-message" aria-hidden="true"></i>
+            <textarea id="contact-message" rows="6" placeholder="How can we help?"></textarea>
+          </div>
         </div>
-        <button type="submit" class="contact-form__button">Send message</button>
+        <button type="submit" class="contact-form__button">Send message <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
       </form>
     </div>
 

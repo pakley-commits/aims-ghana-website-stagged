@@ -28,6 +28,7 @@
 {{ $name := .name }}
 {{ $role := .role }}
 {{ $link := .link }}
+{{ $personID := .personID }}
 
 {{/* Resolve the image whichever way the path was written. */}}
 {{ $img := "" }}
@@ -39,7 +40,7 @@
 {{ end }}
 
 {{ if eq $variant "stacked" }}
-<article class="admin-staff-card">
+<article{{ with $personID }} id="{{ . }}"{{ end }} class="admin-staff-card">
   {{/* The media box is omitted entirely when there is no portrait, rather
        than left empty: the Academic Council has names but no photographs, and
        an empty div would still reserve its height. */}}
