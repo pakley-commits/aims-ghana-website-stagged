@@ -1,0 +1,13 @@
+{
+  "name": "aims-ghana-website-v3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hugo --environment production --minify --cleanDestinationDir",
+    "deploy": "npm run build && cf deploy"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-beta.18",
+    "wrangler": "^4.153.0"
+  }
+}
