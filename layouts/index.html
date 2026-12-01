@@ -310,10 +310,31 @@
     <div class="lecturers-map-wrap" data-lecturers-map>
       {{ partial "image" (dict "Src" . "Alt" $.Params.lecturers.image_alt "Class" "lecturers-map") }}
 
-      <div class="lecturers-map__hint" aria-hidden="true">Hover a point</div>
-      <span class="lecturers-map__cursor-mask" aria-hidden="true"></span>
+      {{ range $index, $point := $mapPoints }}
+      {{ $portrait := resources.Get $point.image }}
+      {{ $flag := resources.Get (printf "images/flags/%s.svg" $point.country_code) }}
+      {{ $lecturerCount := $point.lecturer_count }}
+      <button
+        type="button"
+        class="lecturers-map__marker"
+        style="left: {{ $point.x }}%; top: {{ $point.y }}%;"
+        data-name="{{ $point.name }}"
+        data-role="{{ $point.role }}"
+        data-country="{{ $point.country }}"
+        data-image="{{ $portrait.RelPermalink }}"
+        data-href="{{ printf "%s#%s" ("/who-we-are/lecturers/" | relLangURL) ($point.name | urlize) }}"
+        aria-label="{{ $point.country }}: {{ $lecturerCount }} lecturer{{ if ne $lecturerCount 1 }}s{{ end }}. Select to view a lecturer profile."
+        aria-describedby="lecturers-map-tooltip-{{ $point.country_code }}"
+        aria-pressed="false">
+        <span class="lecturers-map__flag"><img src="{{ $flag.RelPermalink }}" alt=""></span>
+        <span class="lecturers-map__tooltip" id="lecturers-map-tooltip-{{ $point.country_code }}" role="tooltip">
+          <span>{{ $point.country }}</span>
+          <strong>{{ $lecturerCount }} lecturer{{ if ne $lecturerCount 1 }}s{{ end }}</strong>
+        </span>
+      </button>
+      {{ end }}
 
-      <a class="lecturers-map__profile" href="{{ $firstMapLink }}" aria-live="polite" aria-atomic="true">
+      <a class="lecturers-map__profile" href="{{ $firstMapLink }}" aria-live="polite" aria-atomic="true" aria-hidden="true" tabindex="-1">
         <img class="lecturers-map__profile-image" src="{{ $firstMapPortrait.RelPermalink }}" alt="Portrait of {{ $firstMapPoint.name }}">
         <div class="lecturers-map__profile-copy">
           <h3 class="lecturers-map__profile-name">{{ $firstMapPoint.name }}</h3>
@@ -321,22 +342,6 @@
           <p class="lecturers-map__profile-country"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span>{{ $firstMapPoint.country }}</span></p>
         </div>
       </a>
-
-      {{ range $index, $point := $mapPoints }}
-      {{ $portrait := resources.Get $point.image }}
-      <button
-        type="button"
-        class="lecturers-map__marker{{ if eq $index 0 }} is-active{{ end }}"
-        style="left: {{ $point.x }}%; top: {{ $point.y }}%;"
-        data-name="{{ $point.name }}"
-        data-role="{{ $point.role }}"
-        data-country="{{ $point.country }}"
-        data-image="{{ $portrait.RelPermalink }}"
-        data-href="{{ printf "%s#%s" ("/who-we-are/lecturers/" | relLangURL) ($point.name | urlize) }}"
-        aria-label="Show {{ $point.name }} in {{ $point.country }}"
-        aria-pressed="{{ if eq $index 0 }}true{{ else }}false{{ end }}">
-      </button>
-      {{ end }}
     </div>
 
     <script>
@@ -350,7 +355,7 @@
         var name = profile.querySelector('.lecturers-map__profile-name');
         var role = profile.querySelector('.lecturers-map__profile-role');
         var country = profile.querySelector('.lecturers-map__profile-country span');
-        var activeMarker = markers[0];
+        var activeMarker = null;
 
         function positionProfile(marker) {
           var mapBounds = map.getBoundingClientRect();
@@ -372,7 +377,7 @@
           profile.style.top = top + 'px';
         }
 
-        function selectLecturer(marker) {
+        function selectLecturer(marker, showProfile) {
           activeMarker = marker;
           markers.forEach(function (item) {
             var selected = item === marker;
@@ -386,17 +391,33 @@
           role.textContent = marker.dataset.role;
           country.textContent = marker.dataset.country;
           profile.href = marker.dataset.href;
+          if (!showProfile) return;
+          profile.setAttribute('aria-hidden', 'false');
+          profile.removeAttribute('tabindex');
+          profile.classList.add('is-visible');
           positionProfile(marker);
         }
 
+        function hideProfile() {
+          if (profile.contains(document.activeElement)) return;
+          profile.classList.remove('is-visible');
+          profile.setAttribute('aria-hidden', 'true');
+          profile.setAttribute('tabindex', '-1');
+        }
+
         markers.forEach(function (marker) {
-          marker.addEventListener('mouseenter', function () { selectLecturer(marker); });
-          marker.addEventListener('focus', function () { selectLecturer(marker); });
-          marker.addEventListener('click', function () { selectLecturer(marker); });
+          marker.addEventListener('mouseenter', function () {
+            selectLecturer(marker, false);
+            hideProfile();
+          });
+          marker.addEventListener('focus', function () { selectLecturer(marker, true); });
+          marker.addEventListener('click', function () { selectLecturer(marker, true); });
         });
 
-        selectLecturer(activeMarker);
-        window.addEventListener('resize', function () { positionProfile(activeMarker); });
+        map.addEventListener('mouseleave', hideProfile);
+        window.addEventListener('resize', function () {
+          if (activeMarker) positionProfile(activeMarker);
+        });
       })();
     </script>
     {{ end }}
