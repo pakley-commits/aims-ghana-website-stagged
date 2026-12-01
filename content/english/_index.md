@@ -115,54 +115,63 @@ lecturers:
     - name: "Prof. Casim Abbas"
       role: "Department of Mathematics, Michigan State University"
       country: "United States"
+      lecturers: 1
       image: "images/lecturers/prof-casim-abbas.jpg"
       x: 21.9
       y: 35
     - name: "Dr. Daniel Wohns"
       role: "Perimeter Institute for Theoretical Physics"
       country: "Canada"
+      lecturers: 1
       image: "images/lecturers/dr-daniel-wohns.jpg"
       x: 20.9
       y: 24.7
     - name: "Prof. Patrick Dorey"
       role: "Department of Mathematical Sciences, Durham University"
       country: "United Kingdom"
+      lecturers: 2
       image: "images/lecturers/prof-patrick-dorey.jpg"
       x: 49.7
       y: 14.4
     - name: "Prof. Astrid Eichhorn"
       role: "University of Southern Denmark"
       country: "Denmark"
+      lecturers: 1
       image: "images/lecturers/prof-astrid-eichhorn.jpg"
       x: 56.5
       y: 13.3
     - name: "Dr. Michael Scherer"
       role: "Institute for Theoretical Physics, University of Cologne"
       country: "Germany"
+      lecturers: 4
       image: "images/lecturers/dr-michael-scherer.jpg"
       x: 55.1
       y: 19.5
     - name: "Dr. Alessandro Crimi"
       role: "National French Institute for Research in Computer Science and Control"
       country: "France"
+      lecturers: 1
       image: "images/lecturers/dr-alessandro-crimi.jpg"
       x: 50.7
       y: 23.7
     - name: "Prof. Laure Gouba"
       role: "Abdus Salam International Centre for Theoretical Physics"
       country: "Italy"
+      lecturers: 1
       image: "images/lecturers/prof-laure-gouba.jpg"
       x: 56.5
       y: 27.8
     - name: "Dr. Mbehou Mohamed"
       role: "Department of Mathematics, University of Yaounde"
       country: "Cameroon"
+      lecturers: 1
       image: "images/lecturers/dr-mbehou-mohamed.jpg"
       x: 54.1
       y: 46.4
     - name: "Dr. Yves Semegni"
       role: "North-West University"
       country: "South Africa"
+      lecturers: 1
       image: "images/lecturers/dr-yves-semegni.jpg"
       x: 58
       y: 68.1

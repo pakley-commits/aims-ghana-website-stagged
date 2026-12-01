@@ -304,36 +304,47 @@
 
     {{ $mapPoints := .map_points }}
     {{ with .image }}
+    {{/* Lecturer totals per country. A point may declare `lecturers: N`; one
+         without it counts as a single lecturer. Totals are summed, so two
+         points in the same country report one combined figure. */}}
+    {{ $countryTotals := dict }}
+    {{ range $mapPoints }}
+      {{ $running := int (index $countryTotals .country | default 0) }}
+      {{ $countryTotals = merge $countryTotals (dict .country (add $running (int (.lecturers | default 1)))) }}
+    {{ end }}
     {{ $firstMapPoint := index $mapPoints 0 }}
-    {{ $firstMapPortrait := resources.Get $firstMapPoint.image }}
-    {{ $firstMapLink := printf "%s#%s" ("/who-we-are/lecturers/" | relLangURL) ($firstMapPoint.name | urlize) }}
+    {{ $firstCount := int (index $countryTotals $firstMapPoint.country) }}
+    {{ $lecturersLink := "/who-we-are/lecturers/" | relLangURL }}
     <div class="lecturers-map-wrap" data-lecturers-map>
       {{ partial "image" (dict "Src" . "Alt" $.Params.lecturers.image_alt "Class" "lecturers-map") }}
 
-      <div class="lecturers-map__hint" aria-hidden="true">Hover a point</div>
+      {{/* Two hints, one shown at a time: pointer devices hover, touch taps. */}}
+      <div class="lecturers-map__hint" aria-hidden="true">
+        <span class="lecturers-map__hint-hover">Hover a point</span>
+        <span class="lecturers-map__hint-tap">Tap a point</span>
+      </div>
       <span class="lecturers-map__cursor-mask" aria-hidden="true"></span>
 
-      <a class="lecturers-map__profile" href="{{ $firstMapLink }}" aria-live="polite" aria-atomic="true">
-        <img class="lecturers-map__profile-image" src="{{ $firstMapPortrait.RelPermalink }}" alt="Portrait of {{ $firstMapPoint.name }}">
-        <div class="lecturers-map__profile-copy">
-          <h3 class="lecturers-map__profile-name">{{ $firstMapPoint.name }}</h3>
-          <p class="lecturers-map__profile-role">{{ $firstMapPoint.role }}</p>
-          <p class="lecturers-map__profile-country"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span>{{ $firstMapPoint.country }}</span></p>
-        </div>
+      <a class="lecturers-map__profile" href="{{ $lecturersLink }}" aria-live="polite" aria-atomic="true">
+        <span class="lecturers-map__profile-pin" aria-hidden="true">
+          <i class="fa-solid fa-location-dot"></i>
+        </span>
+        <span class="lecturers-map__profile-copy">
+          <span class="lecturers-map__profile-country-name">{{ $firstMapPoint.country }}</span>
+          <span class="lecturers-map__profile-count">{{ $firstCount }} lecturer{{ if ne $firstCount 1 }}s{{ end }}</span>
+        </span>
       </a>
 
       {{ range $index, $point := $mapPoints }}
-      {{ $portrait := resources.Get $point.image }}
+      {{ $count := int (index $countryTotals $point.country) }}
+      {{ $countLabel := printf "%d lecturer%s" $count (cond (ne $count 1) "s" "") }}
       <button
         type="button"
         class="lecturers-map__marker{{ if eq $index 0 }} is-active{{ end }}"
         style="left: {{ $point.x }}%; top: {{ $point.y }}%;"
-        data-name="{{ $point.name }}"
-        data-role="{{ $point.role }}"
         data-country="{{ $point.country }}"
-        data-image="{{ $portrait.RelPermalink }}"
-        data-href="{{ printf "%s#%s" ("/who-we-are/lecturers/" | relLangURL) ($point.name | urlize) }}"
-        aria-label="Show {{ $point.name }} in {{ $point.country }}"
+        data-count-label="{{ $countLabel }}"
+        aria-label="{{ $point.country }}: {{ $countLabel }}"
         aria-pressed="{{ if eq $index 0 }}true{{ else }}false{{ end }}">
       </button>
       {{ end }}
@@ -346,10 +357,8 @@
 
         var markers = Array.prototype.slice.call(map.querySelectorAll('.lecturers-map__marker'));
         var profile = map.querySelector('.lecturers-map__profile');
-        var portrait = profile.querySelector('.lecturers-map__profile-image');
-        var name = profile.querySelector('.lecturers-map__profile-name');
-        var role = profile.querySelector('.lecturers-map__profile-role');
-        var country = profile.querySelector('.lecturers-map__profile-country span');
+        var countryName = profile.querySelector('.lecturers-map__profile-country-name');
+        var countLabel = profile.querySelector('.lecturers-map__profile-count');
         var activeMarker = markers[0];
 
         function positionProfile(marker) {
@@ -357,22 +366,41 @@
           var markerBounds = marker.getBoundingClientRect();
           var profileBounds = profile.getBoundingClientRect();
           var gap = 12;
+          var viewportWidth = document.documentElement.clientWidth;
           var pointX = markerBounds.left - mapBounds.left + markerBounds.width / 2;
           var pointY = markerBounds.top - mapBounds.top + markerBounds.height / 2;
           var left = pointX + gap;
           var top = pointY - profileBounds.height / 2;
 
-          if (left + profileBounds.width > mapBounds.width - gap) {
+          /* On small screens the map is wider than the screen and overhangs it
+             on both sides, so the card is held inside whichever edge comes
+             first. Clamping to the map alone leaves it on the map but offscreen. */
+          var minLeft = Math.max(gap, gap - mapBounds.left);
+          var maxLeft = Math.min(
+            mapBounds.width - profileBounds.width - gap,
+            viewportWidth - mapBounds.left - profileBounds.width - gap
+          );
+
+          if (left > maxLeft) {
             left = pointX - profileBounds.width - gap;
           }
 
-          left = Math.max(gap, Math.min(left, mapBounds.width - profileBounds.width - gap));
+          left = Math.max(minLeft, Math.min(left, maxLeft));
+
+          /* Near the screen edge the card has to flip inward and can end up on
+             top of the point it describes, so move it clear vertically. */
+          var markerTop = markerBounds.top - mapBounds.top;
+          if (pointX >= left && pointX <= left + profileBounds.width) {
+            var above = markerTop - gap - profileBounds.height;
+            top = above >= gap ? above : markerTop + markerBounds.height + gap;
+          }
+
           top = Math.max(gap, Math.min(top, mapBounds.height - profileBounds.height - gap));
           profile.style.left = left + 'px';
           profile.style.top = top + 'px';
         }
 
-        function selectLecturer(marker) {
+        function selectCountry(marker) {
           activeMarker = marker;
           markers.forEach(function (item) {
             var selected = item === marker;
@@ -380,22 +408,23 @@
             item.setAttribute('aria-pressed', selected ? 'true' : 'false');
           });
 
-          portrait.src = marker.dataset.image;
-          portrait.alt = 'Portrait of ' + marker.dataset.name;
-          name.textContent = marker.dataset.name;
-          role.textContent = marker.dataset.role;
-          country.textContent = marker.dataset.country;
-          profile.href = marker.dataset.href;
+          countryName.textContent = marker.dataset.country;
+          countLabel.textContent = marker.dataset.countLabel;
           positionProfile(marker);
         }
 
         markers.forEach(function (marker) {
-          marker.addEventListener('mouseenter', function () { selectLecturer(marker); });
-          marker.addEventListener('focus', function () { selectLecturer(marker); });
-          marker.addEventListener('click', function () { selectLecturer(marker); });
+          marker.addEventListener('mouseenter', function () { selectCountry(marker); });
+          marker.addEventListener('focus', function () { selectCountry(marker); });
+          /* On touch the card is the only affordance, so a tap selects the
+             point rather than following the marker through to the list. */
+          marker.addEventListener('click', function (event) {
+            event.preventDefault();
+            selectCountry(marker);
+          });
         });
 
-        selectLecturer(activeMarker);
+        selectCountry(activeMarker);
         window.addEventListener('resize', function () { positionProfile(activeMarker); });
       })();
     </script>

@@ -10,11 +10,21 @@
 @mixin page-width {
   @include make-container();
 
+  padding-right: $page-gutter;
+  padding-left: $page-gutter;
+
   @each $breakpoint, $max-width in $container-max-widths {
     @include media-breakpoint-up($breakpoint, $grid-breakpoints) {
       max-width: $max-width;
     }
   }
+}
+
+// The header, navigation and footer use Bootstrap's .container directly, so it
+// carries the same gutter as every section that includes the mixin above.
+.container {
+  padding-right: $page-gutter;
+  padding-left: $page-gutter;
 }
 
 // ---------------------------------------------------------------------------
@@ -1602,6 +1612,21 @@ $heading-scale: (
   pointer-events: none;
 }
 
+// Pointer devices get "Hover", touch devices "Tap". Only one is ever rendered.
+.lecturers-map__hint-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .lecturers-map__hint-hover {
+    display: none;
+  }
+
+  .lecturers-map__hint-tap {
+    display: inline;
+  }
+}
+
 .lecturers-map__cursor-mask {
   position: absolute;
   top: 35.2%;
@@ -1620,12 +1645,14 @@ $heading-scale: (
   left: 9.2%;
   z-index: 3;
   display: grid;
-  width: 42%;
-  max-width: 320px;
-  grid-template-columns: 58px minmax(0, 1fr);
+  // The card holds a country and a count, so it hugs its text rather than
+  // holding the fixed width the old portrait layout needed.
+  width: max-content;
+  max-width: 260px;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 10px;
+  padding: 12px 14px;
   border: 1px solid rgba(24, 24, 27, 0.08);
   border-radius: 10px;
   background: $c-white;
@@ -1646,36 +1673,35 @@ $heading-scale: (
   }
 }
 
-.lecturers-map__profile-image {
-  display: block;
-  width: 58px;
-  height: 58px;
-  border-radius: 8px;
-  object-fit: cover;
+.lecturers-map__profile-pin {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(128, 0, 0, 0.1);
+  color: $c-maroon;
+  font-size: 14px;
 }
 
-.lecturers-map__profile-name {
-  margin: 0 0 4px;
+.lecturers-map__profile-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lecturers-map__profile-country-name {
   color: $c-ink;
   font-size: 14px;
   font-weight: $fw-semibold;
   line-height: 1.25;
 }
 
-.lecturers-map__profile-role {
-  margin: 0 0 5px;
-  color: $c-muted;
-  font-size: 11px;
-  line-height: 1.35;
-}
-
-.lecturers-map__profile-country {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0;
+.lecturers-map__profile-count {
   color: $c-maroon;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: $fw-semibold;
   line-height: 1.2;
 }
@@ -3139,23 +3165,6 @@ $heading-scale: (
 
   @include tablet {
     font-size: $fs-sm;
-  }
-}
-
-// Give the banner image room for the overlaid copy on small screens.
-// Without this the image is ~180px tall and nothing can fit over it.
-@include desktop {
-  .banner .col-12 > picture img,
-  .banner .col-12 > img {
-    height: 460px;
-    object-fit: cover;
-  }
-}
-
-@include mobile {
-  .banner .col-12 > picture img,
-  .banner .col-12 > img {
-    height: 420px;
   }
 }
 
@@ -5126,6 +5135,21 @@ line-clamp: 2;
   }
 }
 
+// Homepage footer only. Above 1200px the link grid caps at 760px inside a
+// wider track, so it sits short of the right edge and leaves the about block
+// boxed into 370px. Pinning the links to the right hands that slack back to
+// the about column. Every other page keeps the standard footer.
+@media (min-width: 1200px) {
+  .site-footer--home .site-footer__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 760px);
+    column-gap: 64px;
+  }
+
+  .site-footer--home .site-footer__links {
+    justify-self: end;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Homepage refresh: editorial layouts, clear programme paths, and a consistent
 // maroon / gold palette across the sections already managed in home content.
@@ -5469,6 +5493,8 @@ line-clamp: 2;
   font-weight: $fw-medium;
   letter-spacing: -0.04em;
   line-height: 1;
+  // Equal-width digits so the figure does not jitter while it counts up.
+  font-variant-numeric: tabular-nums;
 }
 
 .home-impact .impact-text {
@@ -5834,7 +5860,14 @@ line-clamp: 2;
   .home-hero img.home-hero__image,
   .home-hero picture img { object-position: 56% center; }
   .home-hero__copy { padding-bottom: 42px; }
-  .home-hero .banner-copy__title { max-width: 100%; margin-bottom: 16px; font-size: clamp(42px, 11vw, 56px); }
+  /* 11vw put the headline at 42px on a 375px screen, where the 0.99 base
+     line-height leaves the three lines almost touching. */
+  .home-hero .banner-copy__title {
+    max-width: 100%;
+    margin-bottom: 16px;
+    font-size: clamp(36px, 9.6vw, 56px);
+    line-height: 1.04;
+  }
   .home-hero__lead { max-width: 48ch; font-size: 16px; }
   .home-hero__actions {
     display: grid;
@@ -5848,8 +5881,8 @@ line-clamp: 2;
     min-height: 60px;
     justify-content: center;
     gap: 6px;
-    padding: 10px 8px;
-    font-size: 12px;
+    padding: 10px 12px;
+    font-size: 15px;
     text-align: center;
   }
   .home-hero__actions .home-button span { flex: 0 0 auto; font-size: 16px; }
@@ -5897,6 +5930,21 @@ line-clamp: 2;
   .home-newsletter__form button { width: 100%; }
 
   @media (max-width: 575.98px) {
+    /* Side by side, each hero button is ~159px wide, so both labels wrap and
+       the type had been dropped to 12px to cope. One per row fits them. */
+    .home-hero__actions { grid-template-columns: 1fr; gap: 12px; }
+    .home-hero__actions .home-button {
+      min-height: 56px;
+      justify-content: space-between;
+      padding: 14px 18px;
+      font-size: 15px;
+      text-align: left;
+    }
+
+    /* 0.08em of tracking is wide enough to push the hero eyebrow onto a
+       second line on a phone. */
+    .home-eyebrow { letter-spacing: 0.06em; }
+
     .home-alumni .row.g-4 { justify-content: flex-start !important; }
     .home-alumni .alumni-card img { height: 210px; }
     .home-alumni .alumni-overlay { padding: 12px !important; }

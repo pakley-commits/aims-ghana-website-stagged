@@ -25,6 +25,7 @@
 {{ $scripts = $scripts | append (resources.Get "js/mission-model-scroll.js") }}
 {{ $scripts = $scripts | append (resources.Get "js/core-values-reveal.js") }}
 {{ $scripts = $scripts | append (resources.Get "js/career-deadlines.js") }}
+{{ $scripts = $scripts | append (resources.Get "js/impact-counter.js") }}
 {{ $scripts = $scripts | resources.Concat "js/scripts.js" }}
 {{ if hugo.IsProduction }}
 {{ $scripts = $scripts | minify | fingerprint }}
