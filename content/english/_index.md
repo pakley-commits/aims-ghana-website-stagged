@@ -8,6 +8,7 @@ banner:
   title : "In Africa’s youth, the future of science."
   content: "We prepare talented graduates to lead research and solve challenges shaping Africa's future."
   image : "images/home_hero.png"
+  video: "videos/AIMS Ghana Landing Page Shorter Version (1).mp4"
   #content : "Create a best strategic tool, share it with your team and ensure it’s on track with intuitive dashboards. <br> Simple enough with the sophistication and flexibility to meet the needs of large enterprises"
   #button:
     #enable : true
@@ -109,72 +110,89 @@ lecturers:
   eyebrow: "Our Lecturers"
   title: "Global Visiting Faculty"
   content: "Our Lecturers and Tutors come from around the world"
-  image: "images/lecturers-map.png"
-  image_alt: "Map showing locations of AIMS Ghana lecturers around the world"
+  image: "images/Map wrap - flags base.png"
+  image_alt: "Map showing lecturer countries marked with national flags"
   map_points:
     - name: "Prof. Casim Abbas"
       role: "Department of Mathematics, Michigan State University"
       country: "United States"
-      lecturers: 1
+      country_code: "us"
+      lecturer_count: 1
       image: "images/lecturers/prof-casim-abbas.jpg"
       x: 21.9
       y: 35
     - name: "Dr. Daniel Wohns"
       role: "Perimeter Institute for Theoretical Physics"
       country: "Canada"
-      lecturers: 1
+      country_code: "ca"
+      lecturer_count: 1
       image: "images/lecturers/dr-daniel-wohns.jpg"
       x: 20.9
       y: 24.7
     - name: "Prof. Patrick Dorey"
       role: "Department of Mathematical Sciences, Durham University"
       country: "United Kingdom"
-      lecturers: 2
+      country_code: "gb"
+      lecturer_count: 2
       image: "images/lecturers/prof-patrick-dorey.jpg"
       x: 49.7
       y: 14.4
     - name: "Prof. Astrid Eichhorn"
       role: "University of Southern Denmark"
       country: "Denmark"
-      lecturers: 1
+      country_code: "dk"
+      lecturer_count: 1
       image: "images/lecturers/prof-astrid-eichhorn.jpg"
       x: 56.5
       y: 13.3
     - name: "Dr. Michael Scherer"
       role: "Institute for Theoretical Physics, University of Cologne"
       country: "Germany"
-      lecturers: 4
+      country_code: "de"
+      lecturer_count: 4
       image: "images/lecturers/dr-michael-scherer.jpg"
       x: 55.1
       y: 19.5
     - name: "Dr. Alessandro Crimi"
       role: "National French Institute for Research in Computer Science and Control"
       country: "France"
-      lecturers: 1
+      country_code: "fr"
+      lecturer_count: 1
       image: "images/lecturers/dr-alessandro-crimi.jpg"
       x: 50.7
       y: 23.7
     - name: "Prof. Laure Gouba"
       role: "Abdus Salam International Centre for Theoretical Physics"
       country: "Italy"
-      lecturers: 1
+      country_code: "it"
+      lecturer_count: 1
       image: "images/lecturers/prof-laure-gouba.jpg"
       x: 56.5
       y: 27.8
     - name: "Dr. Mbehou Mohamed"
       role: "Department of Mathematics, University of Yaounde"
       country: "Cameroon"
-      lecturers: 1
+      country_code: "cm"
+      lecturer_count: 1
       image: "images/lecturers/dr-mbehou-mohamed.jpg"
       x: 54.1
       y: 46.4
     - name: "Dr. Yves Semegni"
       role: "North-West University"
       country: "South Africa"
-      lecturers: 1
+      country_code: "za"
+      lecturer_count: 1
       image: "images/lecturers/dr-yves-semegni.jpg"
       x: 58
       y: 68.1
+    - name: "Dr. Joseph Asare"
+      role: "AIMS Ghana"
+      country: "Ghana"
+      country_code: "gh"
+      lecturer_count: 8
+      image: "images/lecturers/dr-joseph-asare.jpg"
+      x: 50.7
+      y: 45.5
   button:
     enable: true
     label: "View all Lecturers here"
