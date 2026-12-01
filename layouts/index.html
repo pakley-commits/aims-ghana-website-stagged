@@ -16,7 +16,22 @@
     <div class="row g-0">
       <div class="col-12 position-relative">
         
-        {{ partial "image" (dict "Src" .image "Alt" "AIMS Ghana students working together on mathematical research" "Class" "home-hero__image" "DisplayXL" "1800x" "Loading" "eager") }}
+        {{ $hero := . }}
+        {{ if $hero.video }}
+          {{ $heroVideo := resources.Get $hero.video }}
+          {{ $heroPoster := resources.Get $hero.image }}
+          {{ with $heroVideo }}
+            <div class="home-hero__media" style="background-image: url('{{ $heroPoster.RelPermalink }}')">
+              <video class="home-hero__video" controls autoplay muted loop playsinline preload="metadata" poster="{{ $heroPoster.RelPermalink }}" aria-label="AIMS Ghana homepage video">
+                <source src="{{ .RelPermalink }}" type="video/mp4">
+              </video>
+            </div>
+          {{ else }}
+            {{ partial "image" (dict "Src" $hero.image "Alt" "AIMS Ghana students working together on mathematical research" "Class" "home-hero__image" "DisplayXL" "1800x" "Loading" "eager") }}
+          {{ end }}
+        {{ else }}
+          {{ partial "image" (dict "Src" $hero.image "Alt" "AIMS Ghana students working together on mathematical research" "Class" "home-hero__image" "DisplayXL" "1800x" "Loading" "eager") }}
+        {{ end }}
                 <div class="banner-overlay home-hero__top-scrim"></div>
         <div class="banner-overlay banner-overlay--bottom w-100"></div>
 
