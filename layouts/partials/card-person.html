@@ -48,14 +48,14 @@
   <div class="admin-staff-card__media">
     {{ $photo := . | fingerprint "sha256" }}
     {{ if $link }}<a href="{{ $link }}" aria-label="{{ $name }}">{{ end }}
-    <img src="{{ $photo.RelPermalink }}" alt="{{ $name }}" class="admin-staff-card__image" loading="lazy">
+    <img src="{{ $photo.RelPermalink }}" alt="{{ $name | default "AIMS Ghana tutor" }}" class="admin-staff-card__image" loading="lazy">
     {{ if $link }}</a>{{ end }}
   </div>
   {{ end }}
 
   <div class="admin-staff-card__body">
     <div>
-            <h2>{{ if $link }}<a href="{{ $link }}">{{ end }}{{ $name | markdownify }}{{ if $link }}</a>{{ end }}</h2>
+            {{ with $name }}<h2>{{ if $link }}<a href="{{ $link }}">{{ end }}{{ . | markdownify }}{{ if $link }}</a>{{ end }}</h2>{{ end }}
       {{ with $role }}<p>{{ . | markdownify }}</p>{{ end }}
       {{ with .meta }}<p class="admin-staff-card__meta">{{ . | markdownify }}</p>{{ end }}
     </div>

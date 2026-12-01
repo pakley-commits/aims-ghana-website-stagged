@@ -5654,13 +5654,15 @@ line-clamp: 2;
 }
 
 .home-programs__heading {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(280px, 1.2fr);
-  align-items: end;
-  gap: 48px;
   margin-bottom: 36px;
+}
 
-  > p { margin: 0 0 3px; color: $c-muted; font-size: 16px; line-height: 1.7; }
+.home-programs__intro {
+  max-width: 760px;
+  margin: 14px 0 0;
+  color: $c-muted;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
 .home-programs .accordion hr { display: none; }
@@ -5917,8 +5919,7 @@ line-clamp: 2;
   .home-intro__grid,
   .home-purpose__grid,
   .home-president__grid,
-  .home-model__heading,
-  .home-programs__heading { grid-template-columns: 1fr; gap: 24px; }
+  .home-model__heading { grid-template-columns: 1fr; gap: 24px; }
   .home-intro__body { padding: 0; border: 0; }
   .home-purpose,
   .home-impact,
