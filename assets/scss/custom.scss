@@ -10,11 +10,21 @@
 @mixin page-width {
   @include make-container();
 
+  padding-right: $page-gutter;
+  padding-left: $page-gutter;
+
   @each $breakpoint, $max-width in $container-max-widths {
     @include media-breakpoint-up($breakpoint, $grid-breakpoints) {
       max-width: $max-width;
     }
   }
+}
+
+// The header, navigation and footer use Bootstrap's .container directly, so it
+// carries the same gutter as every section that includes the mixin above.
+.container {
+  padding-right: $page-gutter;
+  padding-left: $page-gutter;
 }
 
 // ---------------------------------------------------------------------------
@@ -3179,23 +3189,6 @@ $heading-scale: (
   }
 }
 
-// Give the banner image room for the overlaid copy on small screens.
-// Without this the image is ~180px tall and nothing can fit over it.
-@include desktop {
-  .banner .col-12 > picture img,
-  .banner .col-12 > img {
-    height: 460px;
-    object-fit: cover;
-  }
-}
-
-@include mobile {
-  .banner .col-12 > picture img,
-  .banner .col-12 > img {
-    height: 420px;
-  }
-}
-
 // The aims-model inner row uses g-5, whose -24px gutter margins are wider than
 // the parent column's padding, so it escaped by 12px and scrolled the page.
 .aims-model .row.g-5 {
@@ -5163,6 +5156,21 @@ line-clamp: 2;
   }
 }
 
+// Homepage footer only. Above 1200px the link grid caps at 760px inside a
+// wider track, so it sits short of the right edge and leaves the about block
+// boxed into 370px. Pinning the links to the right hands that slack back to
+// the about column. Every other page keeps the standard footer.
+@media (min-width: 1200px) {
+  .site-footer--home .site-footer__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 760px);
+    column-gap: 64px;
+  }
+
+  .site-footer--home .site-footer__links {
+    justify-self: end;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Homepage refresh: editorial layouts, clear programme paths, and a consistent
 // maroon / gold palette across the sections already managed in home content.
@@ -5528,6 +5536,8 @@ line-clamp: 2;
   font-weight: $fw-medium;
   letter-spacing: -0.04em;
   line-height: 1;
+  // Equal-width digits so the figure does not jitter while it counts up.
+  font-variant-numeric: tabular-nums;
 }
 
 .home-impact .impact-text {
@@ -6103,7 +6113,14 @@ line-clamp: 2;
   .home-hero picture img,
   .home-hero .home-hero__video { object-position: 56% center; }
   .home-hero__copy { padding-bottom: 42px; }
-  .home-hero .banner-copy__title { max-width: 100%; margin-bottom: 16px; font-size: clamp(42px, 11vw, 56px); }
+  /* 11vw put the headline at 42px on a 375px screen, where the 0.99 base
+     line-height leaves the three lines almost touching. */
+  .home-hero .banner-copy__title {
+    max-width: 100%;
+    margin-bottom: 16px;
+    font-size: clamp(36px, 9.6vw, 56px);
+    line-height: 1.04;
+  }
   .home-hero__lead { max-width: 48ch; font-size: 16px; }
   .home-hero__actions {
     display: grid;
@@ -6117,8 +6134,8 @@ line-clamp: 2;
     min-height: 60px;
     justify-content: center;
     gap: 6px;
-    padding: 10px 8px;
-    font-size: 12px;
+    padding: 10px 12px;
+    font-size: 15px;
     text-align: center;
   }
   .home-hero__actions .home-button span { flex: 0 0 auto; font-size: 16px; }
@@ -6170,6 +6187,21 @@ line-clamp: 2;
   .home-newsletter__form button { width: 100%; }
 
   @media (max-width: 575.98px) {
+    /* Side by side, each hero button is ~159px wide, so both labels wrap and
+       the type had been dropped to 12px to cope. One per row fits them. */
+    .home-hero__actions { grid-template-columns: 1fr; gap: 12px; }
+    .home-hero__actions .home-button {
+      min-height: 56px;
+      justify-content: space-between;
+      padding: 14px 18px;
+      font-size: 15px;
+      text-align: left;
+    }
+
+    /* 0.08em of tracking is wide enough to push the hero eyebrow onto a
+       second line on a phone. */
+    .home-eyebrow { letter-spacing: 0.06em; }
+
     .home-alumni .row.g-4 { justify-content: flex-start !important; }
     .home-alumni .alumni-card img { height: 210px; }
     .home-alumni .alumni-overlay { padding: 12px !important; }

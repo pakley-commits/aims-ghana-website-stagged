@@ -554,6 +554,7 @@
       "show",
       "site-footer",
       "site-footer--dark",
+      "site-footer--home",
       "site-footer__about",
       "site-footer__contact",
       "site-footer__container",

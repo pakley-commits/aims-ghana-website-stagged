@@ -108,6 +108,10 @@ $s-14: 56px;
 $s-16: 64px;
 $s-20: 80px;
 
+// Page gutter: the breathing room at both screen edges. Bootstrap's container
+// ships 12px, which leaves text almost touching the edge on phones.
+$page-gutter: 24px;
+
 // Section rhythm (vertical padding on full-width bands)
 $section-y-sm: 56px;
 $section-y: 72px;

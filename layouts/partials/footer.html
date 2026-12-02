@@ -18,7 +18,7 @@
   (dict "id" "centres" "title" site.Params.footer_menu_centres "items" site.Menus.footer_centres)
 }}
 
-<footer class="site-footer{{ if eq $footerVariant "dark" }} site-footer--dark{{ end }}">
+<footer class="site-footer{{ if eq $footerVariant "dark" }} site-footer--dark{{ end }}{{ if .IsHome }} site-footer--home{{ end }}">
   {{ $footerDonateDot := resources.Get "images/footer/donate-dot.svg" }}
   {{ $footerDivider := resources.Get $footerDividerPath }}
   {{ $footerTaglineFirst := .Params.footer_tagline_first | default site.Params.footer_tagline_first | default "Africa’s Youth" }}

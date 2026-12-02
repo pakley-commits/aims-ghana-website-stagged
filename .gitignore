@@ -3,8 +3,9 @@
 /resources/_gen/
 .hugo_build.lock
 
-# Cloudflare Pages deploy cache
+# Cloudflare deploy cache and build output
 .wrangler/
+.cloudflare/
 
 # OS / editor
 .DS_Store
