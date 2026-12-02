@@ -147,7 +147,7 @@
         </ul>
 
         {{ if and site.Params.navigation_button.enable (not .Params.hide_apply_button) }}
-        <a href="{{ site.Params.navigation_button.link | relLangURL }}" class="primary-navigation__action btn btn-sm btn-primary">
+        <a href="{{ site.Params.navigation_button.link | relLangURL }}" class="primary-navigation__action btn btn-sm {{ if site.Params.navigation_button.applications_open }}btn-primary{{ else }}primary-navigation__action--closed{{ end }}">
           <span>{{ site.Params.navigation_button.label }}</span>
           <span class="primary-navigation__action-dot" aria-hidden="true"></span>
         </a>

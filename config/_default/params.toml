@@ -108,6 +108,7 @@ preloader = "" # use jpg, png, svg or gif format. example - "images/preloader.gi
 enable = true
 label = "Apply"
 link = "training/admissions/"
+applications_open = false
 
 # crisp chat
 # crisp chat module: https://github.com/gethugothemes/hugo-modules/tree/master/components/crisp-chat

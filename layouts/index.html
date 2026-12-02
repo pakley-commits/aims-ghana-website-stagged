@@ -37,7 +37,6 @@
 
         <div class="banner-copy home-hero__copy position-absolute bottom-0 start-0 w-100 text-white">
           <div class="container home-hero__content">
-            <p class="home-eyebrow home-hero__eyebrow">AIMS Ghana · Mathematical sciences for Africa</p>
             <h1 class="banner-copy__title text-white">{{ .title | markdownify }}</h1>
             <p class="banner-copy__lead home-hero__lead mb-4">{{ with .content }}{{ . | markdownify }}{{ else }}{{ $heroLead | markdownify }}{{ end }}</p>
             <div class="home-hero__actions">
@@ -332,7 +331,8 @@
       <button
         type="button"
         class="lecturers-map__marker"
-        style="left: {{ $point.x }}%; top: {{ $point.y }}%;"
+        data-x="{{ $point.x }}"
+        data-y="{{ $point.y }}"
         data-name="{{ $point.name }}"
         data-role="{{ $point.role }}"
         data-country="{{ $point.country }}"
@@ -365,12 +365,48 @@
         if (!map) return;
 
         var markers = Array.prototype.slice.call(map.querySelectorAll('.lecturers-map__marker'));
+        markers.forEach(function (marker) {
+          marker.style.left = marker.dataset.x + '%';
+          marker.style.top = marker.dataset.y + '%';
+        });
         var profile = map.querySelector('.lecturers-map__profile');
         var portrait = profile.querySelector('.lecturers-map__profile-image');
         var name = profile.querySelector('.lecturers-map__profile-name');
         var role = profile.querySelector('.lecturers-map__profile-role');
         var country = profile.querySelector('.lecturers-map__profile-country span');
         var activeMarker = null;
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var mobileLayout = window.matchMedia && window.matchMedia('(max-width: 575px)').matches;
+        var revealTimers = [];
+
+        function revealAllMarkers() {
+          revealTimers.forEach(function (timer) { window.clearTimeout(timer); });
+          revealTimers = [];
+          map.classList.remove('is-populating');
+          markers.forEach(function (marker) { marker.classList.add('is-populated'); });
+        }
+
+        if (mobileLayout && !reducedMotion && 'IntersectionObserver' in window) {
+          var markersByMapPosition = markers.slice().sort(function (first, second) {
+            var verticalDifference = parseFloat(first.style.top) - parseFloat(second.style.top);
+            return verticalDifference || parseFloat(first.style.left) - parseFloat(second.style.left);
+          });
+          map.classList.add('is-populating');
+          var mapRevealObserver = new IntersectionObserver(function (entries, observer) {
+            if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+
+            observer.disconnect();
+            markersByMapPosition.forEach(function (marker, index) {
+              revealTimers.push(window.setTimeout(function () {
+                marker.classList.add('is-populated');
+              }, index * 115));
+            });
+          }, { threshold: 0.15 });
+          mapRevealObserver.observe(map);
+          markers.forEach(function (marker) {
+            marker.addEventListener('focus', revealAllMarkers);
+          });
+        }
 
         function positionProfile(marker) {
           var mapBounds = map.getBoundingClientRect();

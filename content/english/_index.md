@@ -5,7 +5,7 @@ build_status: "partial"
 draft: false
 ####################### Banner #########################
 banner:
-  title : "In Africa’s youth, the future of science."
+  title : "In Africa's youth,<br>the future of Science"
   content: "We prepare talented graduates to lead research and solve challenges shaping Africa's future."
   image : "images/home_hero.png"
   video: "videos/AIMS Ghana Landing Page Shorter Version (1).mp4"
