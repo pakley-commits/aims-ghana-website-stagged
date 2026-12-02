@@ -113,86 +113,108 @@ lecturers:
   image: "images/Map wrap - flags base.png"
   image_alt: "Map showing lecturer countries marked with national flags"
   map_points:
+    # Geographic coordinates are projected to this equirectangular map
+    # (longitude -180..180, latitude 85..-85) for each flag's position.
     - name: "Prof. Casim Abbas"
       role: "Department of Mathematics, Michigan State University"
       country: "United States"
       country_code: "us"
       lecturer_count: 1
       image: "images/lecturers/prof-casim-abbas.jpg"
-      x: 21.9
-      y: 35
+      longitude: -98.6
+      latitude: 39.8
+      x: 22.61
+      y: 26.59
     - name: "Dr. Daniel Wohns"
       role: "Perimeter Institute for Theoretical Physics"
       country: "Canada"
       country_code: "ca"
       lecturer_count: 1
       image: "images/lecturers/dr-daniel-wohns.jpg"
-      x: 20.9
-      y: 24.7
+      longitude: -106.3
+      latitude: 56.1
+      x: 20.47
+      y: 17.00
     - name: "Prof. Patrick Dorey"
       role: "Department of Mathematical Sciences, Durham University"
       country: "United Kingdom"
       country_code: "gb"
       lecturer_count: 2
       image: "images/lecturers/prof-patrick-dorey.jpg"
-      x: 49.7
-      y: 14.4
+      longitude: -8.2
+      latitude: 56.8
+      x: 47.72
+      y: 16.59
     - name: "Prof. Astrid Eichhorn"
       role: "University of Southern Denmark"
       country: "Denmark"
       country_code: "dk"
       lecturer_count: 1
       image: "images/lecturers/prof-astrid-eichhorn.jpg"
-      x: 56.5
-      y: 13.3
+      longitude: 9.5
+      latitude: 58.2
+      x: 52.64
+      y: 15.76
     - name: "Dr. Michael Scherer"
       role: "Institute for Theoretical Physics, University of Cologne"
       country: "Germany"
       country_code: "de"
       lecturer_count: 4
       image: "images/lecturers/dr-michael-scherer.jpg"
-      x: 55.1
-      y: 19.5
+      longitude: 10.8
+      latitude: 47.8
+      x: 53.00
+      y: 21.88
     - name: "Dr. Alessandro Crimi"
       role: "National French Institute for Research in Computer Science and Control"
       country: "France"
       country_code: "fr"
       lecturer_count: 1
       image: "images/lecturers/dr-alessandro-crimi.jpg"
-      x: 50.7
-      y: 23.7
+      longitude: -6.5
+      latitude: 46.3
+      x: 48.19
+      y: 22.76
     - name: "Prof. Laure Gouba"
       role: "Abdus Salam International Centre for Theoretical Physics"
       country: "Italy"
       country_code: "it"
       lecturer_count: 1
       image: "images/lecturers/prof-laure-gouba.jpg"
-      x: 56.5
-      y: 27.8
+      longitude: 13.0
+      latitude: 37.5
+      x: 53.61
+      y: 27.94
     - name: "Dr. Mbehou Mohamed"
       role: "Department of Mathematics, University of Yaounde"
       country: "Cameroon"
       country_code: "cm"
       lecturer_count: 1
       image: "images/lecturers/dr-mbehou-mohamed.jpg"
-      x: 54.1
-      y: 46.4
+      longitude: 14.5
+      latitude: 5.6
+      x: 54.03
+      y: 46.71
     - name: "Dr. Yves Semegni"
       role: "North-West University"
       country: "South Africa"
       country_code: "za"
       lecturer_count: 1
       image: "images/lecturers/dr-yves-semegni.jpg"
-      x: 58
-      y: 68.1
+      longitude: 24.7
+      latitude: -28.5
+      x: 56.86
+      y: 66.76
     - name: "Dr. Joseph Asare"
       role: "AIMS Ghana"
       country: "Ghana"
       country_code: "gh"
       lecturer_count: 8
       image: "images/lecturers/dr-joseph-asare.jpg"
-      x: 50.7
-      y: 45.5
+      longitude: -2.5
+      latitude: 7.95
+      x: 49.31
+      y: 45.32
   button:
     enable: true
     label: "View all Lecturers here"

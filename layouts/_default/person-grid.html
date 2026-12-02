@@ -38,6 +38,8 @@
     <div class="person-grid__grid person-grid__grid--{{ $variant }}">
       {{ range $people }}
       {{ $personID := .name | urlize }}
+      {{ $personLink := "" }}
+      {{ with .story_page }}{{ $personLink = . | relLangURL }}{{ end }}
       {{/* The design keeps these on separate lines: role in maroon at 18px,
            country beneath it in muted grey at 16px. */}}
       {{ partial "card-person.html" (dict
@@ -47,6 +49,7 @@
           "role" .role
           "meta" .country
           "image" .image
+          "link" $personLink
           "socials" $.Params.people_social) }}
       {{ end }}
     </div>

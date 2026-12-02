@@ -499,25 +499,42 @@
       </div>
     </div>
 
-    <!-- Alumni Grid -->
-    <div class="row g-4 justify-content-center">
-      {{ range first 3 .list }}
-      <div class="col-6 col-md-4">
-        <div class="alumni-card position-relative overflow-hidden rounded-4 shadow-sm">
-          <!-- Image -->
-          {{ partial "image" (dict "Src" .image "Alt" .name "Class" "img-fluid w-100") }}
-
-          <!-- Overlay Info -->
-          <div class="alumni-overlay position-absolute bottom-0 start-0 w-100 text-white p-3">
-            <h5 class="mb-1 text-white ">{{ .name }}</h5>
-            <p class="mb-2 small">{{ .position }}</p>
-            <!-- <a href="{{ .link | safeURL }}" class="btn btn-sm btn-outline-light rounded-pill">
-              View Profile
-            </a> -->
-          </div>
-        </div>
-      </div>
+    {{ $alumniPage := site.GetPage "/who-we-are/alumni" }}
+    {{ $alumniList := slice }}
+    {{ $seenAlumniNames := slice }}
+    {{ range $person := $alumniPage.Params.people }}
+      {{ if and (ne $person.role "Class of 2013") (not (in $seenAlumniNames $person.name)) }}
+        {{ $alumniList = append $person $alumniList }}
+        {{ $seenAlumniNames = append $person.name $seenAlumniNames }}
       {{ end }}
+    {{ end }}
+    {{ $alumniGroupCount := div (len $alumniList) 3 }}
+    <div class="home-alumni__carousel" data-home-alumni-carousel role="region" aria-roledescription="carousel" aria-label="AIMS Ghana alumni stories">
+      <div class="home-alumni__viewport">
+        <div class="home-alumni__track">
+          {{ range $groupIndex := seq 0 (sub $alumniGroupCount 1) }}
+          <div class="home-alumni__slide" role="group" aria-roledescription="slide" aria-label="Group {{ add $groupIndex 1 }} of {{ $alumniGroupCount }}" {{ if gt $groupIndex 0 }}inert aria-hidden="true"{{ end }}>
+            <div class="home-alumni__group">
+              {{ range $cardOffset := seq 0 2 }}
+              {{ $personIndex := add (mul $groupIndex 3) $cardOffset }}
+              {{ $alum := index $alumniList $personIndex }}
+              <a href="{{ $alum.story_page | relLangURL }}" class="alumni-card home-alumni__card-link position-relative overflow-hidden rounded-4 shadow-sm" aria-label="Read {{ $alum.name }}'s alumni story">
+                {{ partial "image" (dict "Src" $alum.image "Alt" $alum.name "Class" "img-fluid w-100") }}
+                <div class="alumni-overlay position-absolute bottom-0 start-0 w-100 text-white p-3">
+                  <h5 class="mb-1 text-white">{{ $alum.name }}</h5>
+                  <p class="mb-2 small">{{ $alum.role }}</p>
+                </div>
+              </a>
+              {{ end }}
+            </div>
+          </div>
+          {{ end }}
+        </div>
+        {{ if gt $alumniGroupCount 1 }}
+        <button type="button" class="home-news__overlay-arrow home-news__overlay-arrow--previous" data-alumni-previous aria-label="Previous group of alumni"><span aria-hidden="true">&#8592;</span></button>
+        <button type="button" class="home-news__overlay-arrow home-news__overlay-arrow--next" data-alumni-next aria-label="Next group of alumni"><span aria-hidden="true">&#8594;</span></button>
+        {{ end }}
+      </div>
     </div>
 
     <!-- View More Button -->
@@ -534,6 +551,68 @@
     </div>
   </div>
 </section>
+<script>
+  (function () {
+    var carousel = document.querySelector('[data-home-alumni-carousel]');
+    if (!carousel) return;
+
+    var track = carousel.querySelector('.home-alumni__track');
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.home-alumni__slide'));
+    if (slides.length < 2) return;
+
+    var previous = carousel.querySelector('[data-alumni-previous]');
+    var next = carousel.querySelector('[data-alumni-next]');
+    var current = 0;
+    var timer = null;
+    var pointerPause = false;
+    var focusPause = false;
+    var inView = !('IntersectionObserver' in window);
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function render(index) {
+      current = (index + slides.length) % slides.length;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      slides.forEach(function (slide, slideIndex) {
+        var inactive = slideIndex !== current;
+        slide.inert = inactive;
+        slide.setAttribute('aria-hidden', inactive ? 'true' : 'false');
+      });
+    }
+
+    function stopTimer() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    }
+
+    function syncTimer() {
+      stopTimer();
+      if (pointerPause || focusPause || !inView || document.hidden || reducedMotion) return;
+      timer = window.setInterval(function () { render(current + 1); }, 3000);
+    }
+
+    previous.addEventListener('click', function () { render(current - 1); syncTimer(); });
+    next.addEventListener('click', function () { render(current + 1); syncTimer(); });
+    carousel.addEventListener('pointerenter', function () { pointerPause = true; syncTimer(); });
+    carousel.addEventListener('pointerleave', function () { pointerPause = false; syncTimer(); });
+    carousel.addEventListener('focusin', function () { focusPause = true; syncTimer(); });
+    carousel.addEventListener('focusout', function (event) {
+      if (!carousel.contains(event.relatedTarget)) {
+        focusPause = false;
+        syncTimer();
+      }
+    });
+    document.addEventListener('visibilitychange', syncTimer);
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        syncTimer();
+      }, { threshold: 0.15 });
+      observer.observe(carousel);
+    }
+    render(0);
+    syncTimer();
+  })();
+</script>
 {{ end }}
 {{ end }}
 
@@ -544,64 +623,147 @@
 
 
 <section class="section latest-blog py-10 home-news">
-  <div class="container ">
-    <!-- Section Title -->
-    <div class="row justify-content-center mb-5">
-      <div class="col-lg-8 text-center">
+  <div class="container">
+    <div class="home-news__header">
+      <div>
         <p class="home-eyebrow">What goes on at AIMS Ghana</p>
-        <h2 class="section-title mb-3">Latest news</h2>
+        <h2 class="section-title mb-3">Stories shaping Africa's future</h2>
+        <p class="home-news__intro">Discover the people, research and ideas making a difference through science.</p>
       </div>
+      <a href="{{ "/news/" | relLangURL }}" class="home-news__all-link">Explore all news <span aria-hidden="true">&#8594;</span></a>
     </div>
 
-    <!-- Blog Grid -->
-    <div class="row g-4 justify-content-center">
-      {{ $blogs := where .Site.RegularPages "Section" "news" | first 6 }}
-      {{ range $blogs }}
-      <div class="col-6 col-md-4">
-        <article class="home-news__card h-100">
-          <!-- Blog Image -->
-          {{ with .Params.image }}
-          {{ with resources.Get . }}
-          {{ $i := .Fill "800x400 Center" }}
-          <img src="{{ $i.RelPermalink }}" alt="" class="img-fluid home-news__image mb-3" loading="lazy" width="800" height="400">
+    {{ $news := where .Site.RegularPages "Section" "news" }}
+    {{ $blogs := sort $news "Date" "desc" | first 6 }}
+    {{ if $blogs }}
+    <div class="home-news__carousel" data-home-news-carousel role="region" aria-roledescription="carousel" aria-label="Latest AIMS Ghana news">
+      <div class="home-news__viewport">
+        <div class="home-news__track">
+          {{ range $index, $post := $blogs }}
+          <article class="home-news__slide" role="group" aria-roledescription="slide" aria-label="{{ add $index 1 }} of {{ len $blogs }}" {{ if gt $index 0 }}inert aria-hidden="true"{{ end }}>
+            <div class="home-news__card">
+              <a class="home-news__media" href="{{ $post.RelPermalink }}" tabindex="-1" aria-hidden="true">
+                {{ with $post.Params.image }}
+                  {{ with resources.Get . }}
+                    {{ $image := .Fill "1100x900 Center" }}
+                    <img src="{{ $image.RelPermalink }}" alt="" class="home-news__image" loading="lazy" width="1100" height="900">
+                  {{ end }}
+                {{ end }}
+              </a>
+              <div class="home-news__content">
+                <span class="home-news__tag">AIMS Ghana <span aria-hidden="true">&#183;</span> News</span>
+                <p class="home-news__meta">
+                  {{ with $post.Params.author }}<span>{{ . }}</span><span class="home-news__meta-divider" aria-hidden="true"></span>{{ end }}
+                  <time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "2 January 2006" }}</time>
+                </p>
+                <h3><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a></h3>
+                <p class="home-news__excerpt">
+                  {{ if $post.Params.description }}
+                    {{ $post.Params.description | plainify | truncate 240 }}
+                  {{ else }}
+                    {{ $post.Summary | plainify | truncate 240 }}
+                  {{ end }}
+                </p>
+                <a href="{{ $post.RelPermalink }}" class="home-news__read-link">Read the story <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </div>
+          </article>
           {{ end }}
-          {{ end }}
-
-          <p class="home-news-card__meta">
-            {{ with .Params.author }}<span>{{ . }}</span>{{ end }}
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
-          </p>
-
-          <!-- Blog Title -->
-          <h3 class="mb-2">{{ .Title }}</h3>
-
-          <!-- Excerpt / Description -->
-          <p class="home-news__excerpt u-text-sm">
-            {{ if .Params.description }}
-              {{ .Params.description }}
-            {{ else }}
-              {{ .Summary | plainify | truncate 120 }}
-            {{ end }}
-          </p>
-
-          <!-- Read More Link -->
-          <a href="{{ .RelPermalink }}" class="home-text-link">
-            Read More →
-          </a>
-        </article>
+        </div>
+        {{ if gt (len $blogs) 1 }}
+        <button type="button" class="home-news__overlay-arrow home-news__overlay-arrow--previous" data-news-previous aria-label="Previous story"><span aria-hidden="true">&#8592;</span></button>
+        <button type="button" class="home-news__overlay-arrow home-news__overlay-arrow--next" data-news-next aria-label="Next story"><span aria-hidden="true">&#8594;</span></button>
+        {{ end }}
       </div>
-      {{ end }}
-      {{ if not $blogs }}
-      <div class="col-12 text-center">
-        <p class="latest-blog__empty">
-          Stories and announcements will appear here.
-          <a href="/news/">Visit the newsroom</a>
-        </p>
+
+      {{ if gt (len $blogs) 1 }}
+      <div class="home-news__controls">
+        <p class="home-news__counter" data-news-counter aria-live="polite"><span>01</span> / {{ printf "%02d" (len $blogs) }}</p>
+        <div class="home-news__dots" aria-label="Choose a news story">
+          {{ range $index, $post := $blogs }}
+          <button type="button" class="home-news__dot{{ if eq $index 0 }} is-active{{ end }}" data-news-slide="{{ $index }}" aria-label="Show story {{ add $index 1 }}: {{ $post.Title }}" aria-pressed="{{ if eq $index 0 }}true{{ else }}false{{ end }}"></button>
+          {{ end }}
+        </div>
       </div>
       {{ end }}
     </div>
+    {{ else }}
+    <p class="latest-blog__empty">Stories and announcements will appear here. <a href="{{ "/news/" | relLangURL }}">Visit the newsroom</a></p>
+    {{ end }}
   </div>
 </section>
+
+<script>
+  (function () {
+    var carousel = document.querySelector('[data-home-news-carousel]');
+    if (!carousel) return;
+
+    var track = carousel.querySelector('.home-news__track');
+    var viewport = carousel.querySelector('.home-news__viewport');
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.home-news__slide'));
+    if (slides.length < 2) return;
+
+    var dots = Array.prototype.slice.call(carousel.querySelectorAll('[data-news-slide]'));
+    var counter = carousel.querySelector('[data-news-counter] span');
+    var previous = carousel.querySelector('[data-news-previous]');
+    var next = carousel.querySelector('[data-news-next]');
+    var current = 0;
+    var timer = null;
+    var pointerPause = false;
+    var focusPause = false;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function render(index) {
+      current = (index + slides.length) % slides.length;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      slides.forEach(function (slide, slideIndex) {
+        var inactive = slideIndex !== current;
+        slide.inert = inactive;
+        slide.setAttribute('aria-hidden', inactive ? 'true' : 'false');
+      });
+      dots.forEach(function (dot, dotIndex) {
+        var active = dotIndex === current;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (counter) counter.textContent = String(current + 1).padStart(2, '0');
+      viewport.style.height = slides[current].offsetHeight + 'px';
+    }
+
+    function stopTimer() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    }
+
+    function syncTimer() {
+      stopTimer();
+      if (pointerPause || focusPause || document.hidden || reducedMotion) return;
+      timer = window.setInterval(function () { render(current + 1); }, 6500);
+    }
+
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        render(Number(dot.getAttribute('data-news-slide')));
+        syncTimer();
+      });
+    });
+    previous.addEventListener('click', function () { render(current - 1); syncTimer(); });
+    next.addEventListener('click', function () { render(current + 1); syncTimer(); });
+    window.addEventListener('resize', function () { render(current); });
+    carousel.addEventListener('pointerenter', function () { pointerPause = true; syncTimer(); });
+    carousel.addEventListener('pointerleave', function () { pointerPause = false; syncTimer(); });
+    carousel.addEventListener('focusin', function () { focusPause = true; syncTimer(); });
+    carousel.addEventListener('focusout', function (event) {
+      if (!carousel.contains(event.relatedTarget)) {
+        focusPause = false;
+        syncTimer();
+      }
+    });
+    document.addEventListener('visibilitychange', syncTimer);
+    render(0);
+    syncTimer();
+  })();
+</script>
 
 
 {{ with .Params.newsletter }}

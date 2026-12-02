@@ -1,0 +1,33 @@
+{{ define "main" }}
+{{ $portrait := resources.Get .Params.image }}
+<section class="alumni-story">
+  <div class="container">
+    <a class="alumni-story__back" href="{{ "/who-we-are/alumni/" | relLangURL }}"><span aria-hidden="true">←</span> All alumni</a>
+
+    <article class="alumni-story__article">
+      <header class="alumni-story__header">
+        <div class="alumni-story__portrait">
+          {{ with $portrait }}
+          {{ $image := . | fingerprint "sha256" }}
+          <img src="{{ $image.RelPermalink }}" alt="{{ $.Params.name }}" loading="eager">
+          {{ end }}
+        </div>
+        <div class="alumni-story__identity">
+          <p class="alumni-story__eyebrow">{{ .Params.country }} <span aria-hidden="true">·</span> AIMS Ghana alumnus</p>
+          <h1>{{ .Params.name }}</h1>
+          <p class="alumni-story__role">{{ .Params.role }}</p>
+        </div>
+      </header>
+
+      <div class="alumni-story__body">
+        <h2>{{ .Params.name }}’s story</h2>
+        <div class="content">{{ .Content }}</div>
+      </div>
+
+      <footer class="alumni-story__footer">
+        <a class="btn btn-white-arrow" href="{{ "/who-we-are/alumni/" | relLangURL }}">Meet more alumni <span class="arrow-icon" aria-hidden="true">&#10132;</span></a>
+      </footer>
+    </article>
+  </div>
+</section>
+{{ end }}
